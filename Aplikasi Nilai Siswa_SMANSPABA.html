@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aplikasi Nilai Siswa - SMA Negeri 1 Pagerbarang</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+  body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
+  .container { max-width: 950px; margin: 0 auto; background: white; border-radius: 16px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); overflow: hidden; }
+  .header { background: linear-gradient(135deg, #1e40af, #3b82f6); color: white; padding: 30px; text-align: center; }
+  .header img { width: 100px; height: 100px; margin-bottom: 10px; background: white; border-radius: 50%; padding: 5px; }
+  .header h1 { font-size: 26px; margin-bottom: 5px; }
+  .header h2 { font-size: 18px; font-weight: 500; margin-bottom: 5px; }
+  .header p { opacity: 0.9; font-size: 14px; }
+  .content { padding: 30px; }
+  .btn { padding: 12px 24px; border: none; border-radius: 8px; cursor: pointer; font-size: 15px; font-weight: 600; transition: all 0.2s; margin: 5px; }
+  .btn-primary { background: #4f46e5; color: white; }
+  .btn-primary:hover { background: #4338ca; }
+  .btn-success { background: #10b981; color: white; }
+  .btn-success:hover { background: #059669; }
+  .btn-danger { background: #ef4444; color: white; }
+  .btn-danger:hover { background: #dc2626; }
+  .btn-secondary { background: #6b7280; color: white; }
+  .btn-secondary:hover { background: #4b5563; }
+  .btn-warning { background: #f59e0b; color: white; }
+  .btn-warning:hover { background: #d97706; }
+  .btn-info { background: #06b6d4; color: white; }
+  .btn-info:hover { background: #0891b2; }
+  .btn-purple { background: #8b5cf6; color: white; }
+  .btn-purple:hover { background: #7c3aed; }
+  input, select, textarea { width: 100%; padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 15px; margin-bottom: 12px; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: #4f46e5; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; color: #374151; }
+  .role-buttons { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; margin: 30px 0; }
+  .role-btn { flex: 1; min-width: 200px; padding: 30px; border: 3px solid #e5e7eb; border-radius: 12px; cursor: pointer; text-align: center; transition: all 0.2s; background: white; }
+  .role-btn:hover { border-color: #4f46e5; transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+  .role-btn .icon { font-size: 48px; margin-bottom: 10px; }
+  .role-btn h3 { color: #1f2937; margin-bottom: 5px; }
+  .role-btn p { color: #6b7280; font-size: 13px; }
+  .card { background: #f9fafb; border-radius: 12px; padding: 20px; margin-bottom: 15px; border-left: 4px solid #4f46e5; }
+  .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 10px; }
+  .card-title { font-size: 18px; font-weight: 700; color: #1f2937; }
+  .grade-badge { display: inline-block; padding: 6px 14px; border-radius: 20px; font-weight: 700; font-size: 14px; }
+  .grade-A { background: #d1fae5; color: #065f46; }
+  .grade-B { background: #dbeafe; color: #1e40af; }
+  .grade-C { background: #fef3c7; color: #92400e; }
+  .grade-D { background: #fee2e2; color: #991b1b; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e5e7eb; }
+  th { background: #f3f4f6; font-weight: 700; color: #374151; }
+  tr:hover { background: #f9fafb; }
+  .alert { padding: 15px; border-radius: 8px; margin-bottom: 15px; }
+  .alert-info { background: #dbeafe; color: #1e40af; border-left: 4px solid #3b82f6; }
+  .alert-success { background: #d1fae5; color: #065f46; border-left: 4px solid #10b981; }
+  .alert-warning { background: #fef3c7; color: #92400e; border-left: 4px solid #f59e0b; }
+  .alert-error { background: #fee2e2; color: #991b1b; border-left: 4px solid #ef4444; }
+  .hidden { display: none; }
+  .nav { display: flex; justify-content: space-between; align-items: center; padding: 15px 30px; background: #f9fafb; border-bottom: 1px solid #e5e7eb; flex-wrap: wrap; gap: 10px; }
+  .nav-info { font-weight: 600; color: #374151; }
+  .tabs { display: flex; gap: 5px; margin-bottom: 20px; border-bottom: 2px solid #e5e7eb; flex-wrap: wrap; }
+  .tab { padding: 10px 20px; cursor: pointer; border: none; background: none; font-size: 15px; font-weight: 600; color: #6b7280; border-bottom: 3px solid transparent; }
+  .tab.active { color: #4f46e5; border-bottom-color: #4f46e5; }
+  .student-info { background: linear-gradient(135deg, #1e40af, #3b82f6); color: white; padding: 20px; border-radius: 12px; margin-bottom: 20px; }
+  .student-info h2 { margin-bottom: 5px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 20px; }
+  .stat-card { background: white; padding: 15px; border-radius: 10px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+  .stat-value { font-size: 28px; font-weight: 700; color: #4f46e5; }
+  .stat-label { font-size: 13px; color: #6b7280; margin-top: 5px; }
+  .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center; padding: 20px; }
+  .modal.show { display: flex; }
+  .modal-content { background: white; border-radius: 12px; padding: 25px; max-width: 600px; width: 100%; max-height: 90vh; overflow-y: auto; }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .close-btn { background: none; border: none; font-size: 24px; cursor: pointer; color: #6b7280; }
+  .import-section { background: linear-gradient(135deg, #10b981, #059669); color: white; padding: 20px; border-radius: 12px; margin-bottom: 20px; }
+  .import-section h3 { margin-bottom: 10px; }
+  .import-section p { margin-bottom: 15px; opacity: 0.95; }
+  .import-section-purple { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
+  .import-buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+  .import-result { margin-top: 15px; padding: 15px; border-radius: 8px; display: none; }
+  .import-result.show { display: block; }
+  .error-list { max-height: 200px; overflow-y: auto; background: white; padding: 10px; border-radius: 6px; margin-top: 10px; font-size: 13px; }
+  .error-item { padding: 5px; border-bottom: 1px solid #fee2e2; color: #991b1b; }
+  .warning-item { padding: 5px; border-bottom: 1px solid #fef3c7; color: #92400e; }
+  .success-item { padding: 5px; border-bottom: 1px solid #d1fae5; color: #065f46; }
+  .checkbox-group { display: flex; align-items: center; gap: 10px; margin: 15px 0; background: rgba(255,255,255,0.15); padding: 12px; border-radius: 8px; }
+  .checkbox-group input[type="checkbox"] { width: 20px; height: 20px; cursor: pointer; }
+  .checkbox-group label { margin: 0; color: white; font-weight: 500; cursor: pointer; }
+  .mode-info { background: rgba(255,255,255,0.95); color: #1f2937; padding: 12px; border-radius: 8px; margin-top: 10px; font-size: 13px; }
+  .mode-info strong { color: #1e40af; }
+  .radio-group { display: flex; flex-direction: column; gap: 8px; margin: 15px 0; background: rgba(255,255,255,0.95); padding: 12px; border-radius: 8px; }
+  .radio-option { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; }
+  .radio-option input { width: auto; margin: 3px 0 0 0; }
+  .radio-option label { margin: 0; color: #1f2937; font-weight: 500; cursor: pointer; font-size: 14px; }
+  .radio-option small { display: block; color: #6b7280; font-weight: 400; font-size: 12px; }
+  .preview-table { max-height: 300px; overflow-y: auto; border: 2px solid #e5e7eb; border-radius: 8px; margin: 15px 0; }
+  .preview-table table { margin: 0; }
+  .preview-table th { position: sticky; top: 0; background: #4f46e5; color: white; }
+  .action-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 15px; padding: 15px; background: #f3f4f6; border-radius: 8px; }
+  @media (max-width: 600px) {
+    .content { padding: 15px; }
+    .header h1 { font-size: 20px; }
+    .header h2 { font-size: 14px; }
+    table { font-size: 13px; }
+    th, td { padding: 8px; }
+    .btn { padding: 10px 16px; font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <img src="logo.png" alt="Logo SMA Negeri 1 Pagerbarang" onerror="this.style.display='none'">
+    <h1>📚 Aplikasi Nilai Siswa</h1>
+    <h2>SMA Negeri 1 Pagerbarang</h2>
+    <p>Sistem Informasi Nilai Berbasis NISN - Kurikulum Merdeka</p>
+  </div>
+
+  <!-- LOGIN PAGE -->
+  <div id="loginPage" class="content">
+    <div class="alert alert-info">👋 Selamat datang! Silakan pilih peran Anda untuk melanjutkan.</div>
+    <div class="role-buttons">
+      <div class="role-btn" onclick="showStudentLogin()">
+        <div class="icon">🎓</div>
+        <h3>Siswa</h3>
+        <p>Lihat nilai saya dengan NISN</p>
+      </div>
+      <div class="role-btn" onclick="showTeacherLogin()">
+        <div class="icon">👨‍🏫</div>
+        <h3>Guru</h3>
+        <p>Kelola data siswa & nilai</p>
+      </div>
+    </div>
+    <div id="studentLoginForm" class="hidden">
+      <h3 style="margin-bottom:15px;">🎓 Login Siswa</h3>
+      <label>NISN</label>
+      <input type="text" id="loginNisn" placeholder="Masukkan NISN Anda (10 digit)" maxlength="10">
+      <button class="btn btn-primary" onclick="studentLogin()">Lihat Nilai Saya</button>
+      <button class="btn btn-secondary" onclick="backToHome()">Kembali</button>
+      <div id="studentLoginMsg"></div>
+    </div>
+    <div id="teacherLoginForm" class="hidden">
+      <h3 style="margin-bottom:15px;">👨‍🏫 Login Guru</h3>
+      <div class="alert alert-warning">🔑 Password default: <b>admin123</b></div>
+      <label>Password</label>
+      <input type="password" id="loginPassword" placeholder="Masukkan password">
+      <button class="btn btn-primary" onclick="teacherLogin()">Masuk</button>
+      <button class="btn btn-secondary" onclick="backToHome()">Kembali</button>
+      <div id="teacherLoginMsg"></div>
+    </div>
+  </div>
+
+  <!-- STUDENT DASHBOARD -->
+  <div id="studentDashboard" class="hidden">
+    <div class="nav">
+      <div class="nav-info">🎓 <span id="studentName"></span></div>
+      <button class="btn btn-secondary" onclick="logout()">Keluar</button>
+    </div>
+    <div class="content">
+      <div class="student-info">
+        <h2 id="dashStudentName"></h2>
+        <p>NISN: <span id="dashNisn"></span> | Kelas: <span id="dashKelas"></span></p>
+      </div>
+      <div class="stats" id="studentStats"></div>
+      <h3 style="margin-bottom:15px;">📊 Daftar Nilai</h3>
+      <div id="studentGrades"></div>
+    </div>
+  </div>
+
+  <!-- TEACHER DASHBOARD -->
+  <div id="teacherDashboard" class="hidden">
+    <div class="nav">
+      <div class="nav-info">👨‍🏫 Mode Guru</div>
+      <div>
+        <button class="btn btn-warning" onclick="exportData()">💾 Export JSON</button>
+        <button class="btn btn-success" onclick="document.getElementById('importFile').click()">📂 Import JSON</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+        <button class="btn btn-secondary" onclick="logout()">Keluar</button>
+      </div>
+    </div>
+    <div class="content">
+      <div class="tabs">
+        <button class="tab active" onclick="showTab('students', this)">👥 Data Siswa</button>
+        <button class="tab" onclick="showTab('grades', this)">📝 Nilai</button>
+        <button class="tab" onclick="showTab('import', this)">📊 Import Nilai</button>
+        <button class="tab" onclick="showTab('settings', this)">⚙️ Pengaturan</button>
+      </div>
+
+      <!-- TAB: DATA SISWA (dengan Import Massal) -->
+      <div id="studentsTab">
+        
+        <!-- ✨ SECTION BARU: Import Siswa Massal -->
+        <div class="import-section import-section-purple">
+          <h3>👥 Import Data Siswa Massal via Excel</h3>
+          <p>Upload daftar siswa dari file Excel (.xlsx/.xls). Cocok untuk awal semester atau sinkronisasi data Dapodik!</p>
+          
+          <div class="radio-group">
+            <div style="font-weight:600; color:#1f2937; margin-bottom:5px;">📌 Pilih Mode Import:</div>
+            <div class="radio-option">
+              <input type="radio" name="studentImportMode" id="modeSkip" value="skip" checked>
+              <label for="modeSkip"><b>➕ Tambah Baru Saja (Aman)</b><small>Hanya tambahkan NISN yang belum ada. Data siswa existing tidak diubah.</small></label>
+            </div>
+            <div class="radio-option">
+              <input type="radio" name="studentImportMode" id="modeUpdate" value="update">
+              <label for="modeUpdate"><b>🔄 Tambah & Update</b><small>Tambah siswa baru + update nama/kelas siswa yang sudah ada.</small></label>
+            </div>
+            <div class="radio-option">
+              <input type="radio" name="studentImportMode" id="modeReplace" value="replace">
+              <label for="modeReplace"><b>⚠️ Ganti Semua Data Siswa</b><small>Hapus SEMUA data siswa & nilai, lalu import dari Excel. Berbahaya!</small></label>
+            </div>
+          </div>
+          
+          <div class="import-buttons">
+            <button class="btn btn-info" onclick="downloadStudentTemplate()">📄 Download Template Siswa</button>
+            <button class="btn btn-warning" onclick="document.getElementById('studentExcelFile').click()">📥 Upload File Excel Siswa</button>
+            <input type="file" id="studentExcelFile" accept=".xlsx,.xls" style="display:none" onchange="previewStudentImport(event)">
+          </div>
+          <div id="studentImportResult" class="import-result"></div>
+        </div>
+
+        <!-- Statistik Siswa -->
+        <div class="stats" id="studentStatsTeacher"></div>
+
+        <!-- Action Bar -->
+        <div class="action-bar">
+          <button class="btn btn-primary" onclick="showAddStudentModal()">➕ Tambah Siswa Manual</button>
+          <input type="text" id="searchStudent" placeholder="🔍 Cari siswa (nama/NISN/kelas)..." oninput="renderStudents()" style="margin:0; flex:1; min-width:200px;">
+          <select id="filterKelas" onchange="renderStudents()" style="margin:0; width:auto;">
+            <option value="">-- Semua Kelas --</option>
+          </select>
+        </div>
+
+        <div id="studentsList"></div>
+      </div>
+
+      <div id="gradesTab" class="hidden">
+        <button class="btn btn-primary" onclick="showAddGradeModal()">➕ Tambah Nilai Manual</button>
+        <div style="margin-top:15px;">
+          <select id="filterNisn" onchange="renderGrades()"><option value="">-- Semua Siswa --</option></select>
+          <select id="filterJenis" onchange="renderGrades()">
+            <option value="">-- Semua Jenis Asesmen --</option>
+            <option value="ASLM">ASLM - Asesmen Sumatif Lingkup Materi</option>
+            <option value="ASTS">ASTS - Asesmen Sumatif Tengah Semester</option>
+            <option value="ASAS">ASAS - Asesmen Sumatif Akhir Semester</option>
+            <option value="ASAT">ASAT - Asesmen Sumatif Akhir Tahun</option>
+            <option value="ASAJ">ASAJ - Asesmen Sumatif Akhir Jenjang</option>
+          </select>
+          <select id="filterMapel" onchange="renderGrades()"><option value="">-- Semua Mata Pelajaran --</option></select>
+        </div>
+        <div id="gradesList" style="margin-top:15px;"></div>
+      </div>
+
+      <!-- TAB: IMPORT NILAI -->
+      <div id="importTab" class="hidden">
+        <div class="import-section">
+          <h3>📊 Import Nilai dari File Excel</h3>
+          <p>Upload file Excel berisi nilai siswa secara massal.</p>
+          
+          <div class="checkbox-group">
+            <input type="checkbox" id="autoAddStudent">
+            <label for="autoAddStudent">✨ Otomatis tambahkan siswa baru jika NISN belum terdaftar</label>
+          </div>
+          
+          <div class="import-buttons">
+            <button class="btn btn-info" onclick="downloadTemplate()">📥 Download Template Nilai</button>
+            <button class="btn btn-warning" onclick="document.getElementById('excelFile').click()">📤 Upload File Excel Nilai</button>
+            <input type="file" id="excelFile" accept=".xlsx,.xls" style="display:none" onchange="importExcel(event)">
+          </div>
+          <div id="importResult" class="import-result"></div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom:15px;">📋 Format File Excel Nilai (7 Kolom)</h3>
+          <table>
+            <tr><th>NISN</th><th>Nama Siswa</th><th>Kelas</th><th>Mata Pelajaran</th><th>Jenis Asesmen</th><th>Nilai</th><th>Feedback</th></tr>
+            <tr><td>0012345678</td><td>Budi Santoso</td><td>X IPA 1</td><td>Informatika</td><td>ASLM</td><td>88</td><td>Bagus!</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div id="settingsTab" class="hidden">
+        <div class="card">
+          <h3 style="margin-bottom:15px;">🖼️ Upload Logo Sekolah</h3>
+          <input type="file" id="logoUpload" accept="image/*" onchange="uploadLogo(event)" style="display:none;">
+          <button class="btn btn-primary" onclick="document.getElementById('logoUpload').click()">Pilih Logo</button>
+        </div>
+        <div class="card" style="margin-top:15px;">
+          <h3 style="margin-bottom:15px;">🔑 Ubah Password Guru</h3>
+          <label>Password Lama</label><input type="password" id="oldPass">
+          <label>Password Baru</label><input type="password" id="newPass">
+          <button class="btn btn-primary" onclick="changePassword()">Simpan Password</button>
+        </div>
+        <div class="card" style="margin-top:15px; border-left-color:#ef4444;">
+          <h3 style="margin-bottom:15px; color:#ef4444;">⚠️ Zona Berbahaya</h3>
+          <p style="margin-bottom:10px; color:#6b7280;">Hapus semua data aplikasi.</p>
+          <button class="btn btn-danger" onclick="resetAllData()">🗑️ Hapus Semua Data</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Tambah/Edit Siswa -->
+<div id="studentModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 id="studentModalTitle">Tambah Siswa</h3>
+      <button class="close-btn" onclick="closeModal('studentModal')">×</button>
+    </div>
+    <input type="hidden" id="editStudentNisn">
+    <label>NISN</label><input type="text" id="inputNisn" placeholder="Contoh: 0012345678" maxlength="10">
+    <label>Nama Lengkap</label><input type="text" id="inputNama" placeholder="Nama siswa">
+    <label>Kelas</label><input type="text" id="inputKelas" placeholder="Contoh: X IPA 1">
+    <button class="btn btn-primary" onclick="saveStudent()">💾 Simpan</button>
+    <button class="btn btn-secondary" onclick="closeModal('studentModal')">Batal</button>
+  </div>
+</div>
+
+<!-- MODAL: Preview Import Siswa -->
+<div id="previewModal" class="modal">
+  <div class="modal-content" style="max-width:700px;">
+    <div class="modal-header">
+      <h3>👁️ Preview Data Siswa yang Akan Diimport</h3>
+      <button class="close-btn" onclick="closeModal('previewModal')">×</button>
+    </div>
+    <div id="previewSummary"></div>
+    <div class="preview-table" id="previewTable"></div>
+    <div id="previewActions" style="margin-top:15px; text-align:center;">
+      <button class="btn btn-success" onclick="confirmStudentImport()">✅ Konfirmasi Import</button>
+      <button class="btn btn-secondary" onclick="cancelStudentImport()">❌ Batal</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Tambah/Edit Nilai -->
+<div id="gradeModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 id="gradeModalTitle">Tambah Nilai</h3>
+      <button class="close-btn" onclick="closeModal('gradeModal')">×</button>
+    </div>
+    <input type="hidden" id="editGradeId">
+    <label>Pilih Siswa</label><select id="inputNisnGrade"></select>
+    <label>Mata Pelajaran</label>
+    <input type="text" id="inputMapel" list="mapelList" placeholder="Pilih atau ketik mata pelajaran">
+    <datalist id="mapelList">
+      <option value="Pendidikan Agama dan Budi Pekerti"><option value="Pendidikan Pancasila">
+      <option value="Bahasa Indonesia"><option value="Matematika">
+      <option value="IPA (Ilmu Pengetahuan Alam)"><option value="IPS (Ilmu Pengetahuan Sosial)">
+      <option value="Bahasa Inggris"><option value="Informatika">
+      <option value="Seni Budaya"><option value="PJOK"><option value="Prakarya">
+      <option value="Bahasa Daerah"><option value="Bahasa Jepang">
+      <option value="Bahasa Mandarin"><option value="Bahasa Arab">
+      <option value="Fisika"><option value="Kimia"><option value="Biologi">
+      <option value="Ekonomi"><option value="Sosiologi">
+      <option value="Sejarah"><option value="Geografi">
+    </datalist>
+    <label>Jenis Asesmen</label>
+    <select id="inputJenis">
+      <option value="ASLM">ASLM - Asesmen Sumatif Lingkup Materi</option>
+      <option value="ASTS">ASTS - Asesmen Sumatif Tengah Semester</option>
+      <option value="ASAS">ASAS - Asesmen Sumatif Akhir Semester</option>
+      <option value="ASAT">ASAT - Asesmen Sumatif Akhir Tahun</option>
+      <option value="ASAJ">ASAJ - Asesmen Sumatif Akhir Jenjang</option>
+    </select>
+    <label>Nilai (0-100)</label><input type="number" id="inputNilai" min="0" max="100" placeholder="0-100">
+    <label>Feedback (opsional)</label><textarea id="inputFeedback" rows="3"></textarea>
+    <button class="btn btn-primary" onclick="saveGrade()">💾 Simpan</button>
+    <button class="btn btn-secondary" onclick="closeModal('gradeModal')">Batal</button>
+  </div>
+</div>
+
+<script>
+  let data = { students: [], grades: [], teacherPassword: 'admin123', logo: null };
+  let currentUser = null;
+  let pendingStudentImport = null; // Menyimpan data siswa yang menunggu konfirmasi
+
+  const asesmenLabels = {
+    'ASLM': 'ASLM - Asesmen Sumatif Lingkup Materi',
+    'ASTS': 'ASTS - Asesmen Sumatif Tengah Semester',
+    'ASAS': 'ASAS - Asesmen Sumatif Akhir Semester',
+    'ASAT': 'ASAT - Asesmen Sumatif Akhir Tahun',
+    'ASAJ': 'ASAJ - Asesmen Sumatif Akhir Jenjang'
+  };
+
+  function normalizeNISN(rawNISN) {
+    if (rawNISN === null || rawNISN === undefined) return '';
+    let nisn = String(rawNISN).trim();
+    if (nisn.endsWith('.0')) nisn = nisn.slice(0, -2);
+    if (nisn.includes('E') || nisn.includes('e')) {
+      const num = parseFloat(nisn);
+      if (!isNaN(num)) nisn = Math.round(num).toString();
+    }
+    nisn = nisn.replace(/\D/g, '');
+    while (nisn.length < 10 && nisn.length > 0) nisn = '0' + nisn;
+    return nisn;
+  }
+
+  function loadData() {
+    const saved = localStorage.getItem('nilaiSiswaApp');
+    if (saved) {
+      data = JSON.parse(saved);
+      if (data.logo) {
+        document.querySelector('.header img').src = data.logo;
+        document.querySelector('.header img').style.display = 'block';
+      }
+    } else {
+      loadSampleData();
+    }
+  }
+  function saveData() { localStorage.setItem('nilaiSiswaApp', JSON.stringify(data)); }
+
+  function loadSampleData() {
+    data.students = [
+      { nisn: '0012345678', nama: 'Budi Santoso', kelas: 'X IPA 1' },
+      { nisn: '0087654321', nama: 'Siti Nurhaliza', kelas: 'X IPA 1' },
+      { nisn: '0099887766', nama: 'Andi Pratama', kelas: 'X IPA 2' }
+    ];
+    data.grades = [
+      { id: 1, nisn: '0012345678', mapel: 'Informatika', jenis: 'ASLM', nilai: 88, feedback: 'Algoritma sudah baik.' },
+      { id: 2, nisn: '0087654321', mapel: 'Matematika', jenis: 'ASAS', nilai: 90, feedback: 'Pertahankan!' }
+    ];
+    saveData();
+  }
+
+  function showStudentLogin() { document.getElementById('studentLoginForm').classList.remove('hidden'); document.getElementById('teacherLoginForm').classList.add('hidden'); }
+  function showTeacherLogin() { document.getElementById('teacherLoginForm').classList.remove('hidden'); document.getElementById('studentLoginForm').classList.add('hidden'); }
+  function backToHome() {
+    document.getElementById('studentLoginForm').classList.add('hidden');
+    document.getElementById('teacherLoginForm').classList.add('hidden');
+    document.getElementById('studentLoginMsg').innerHTML = '';
+    document.getElementById('teacherLoginMsg').innerHTML = '';
+  }
+  function showTab(tab, btn) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    ['students','grades','import','settings'].forEach(t => document.getElementById(t+'Tab').classList.add('hidden'));
+    document.getElementById(tab+'Tab').classList.remove('hidden');
+    if (tab === 'grades') { populateFilters(); renderGrades(); }
+    if (tab === 'students') { renderStudentStats(); populateKelasFilter(); renderStudents(); }
+  }
+  function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+  function studentLogin() {
+    const nisn = normalizeNISN(document.getElementById('loginNisn').value);
+    const msg = document.getElementById('studentLoginMsg');
+    const student = data.students.find(s => s.nisn === nisn);
+    if (!student) { msg.innerHTML = '<div class="alert alert-warning" style="margin-top:15px;">❌ NISN tidak ditemukan.</div>'; return; }
+    currentUser = student;
+    document.getElementById('loginPage').classList.add('hidden');
+    document.getElementById('studentDashboard').classList.remove('hidden');
+    renderStudentDashboard();
+  }
+  function teacherLogin() {
+    const pass = document.getElementById('loginPassword').value;
+    const msg = document.getElementById('teacherLoginMsg');
+    if (pass === data.teacherPassword) {
+      document.getElementById('loginPage').classList.add('hidden');
+      document.getElementById('teacherDashboard').classList.remove('hidden');
+      renderStudentStats(); populateKelasFilter(); renderStudents();
+    } else { msg.innerHTML = '<div class="alert alert-warning" style="margin-top:15px;">❌ Password salah!</div>'; }
+  }
+  function logout() {
+    currentUser = null;
+    document.getElementById('loginPage').classList.remove('hidden');
+    document.getElementById('studentDashboard').classList.add('hidden');
+    document.getElementById('teacherDashboard').classList.add('hidden');
+    document.getElementById('loginNisn').value = '';
+    document.getElementById('loginPassword').value = '';
+    backToHome();
+  }
+
+  function renderStudentDashboard() {
+    document.getElementById('studentName').textContent = currentUser.nama;
+    document.getElementById('dashStudentName').textContent = currentUser.nama;
+    document.getElementById('dashNisn').textContent = currentUser.nisn;
+    document.getElementById('dashKelas').textContent = currentUser.kelas;
+    const myGrades = data.grades.filter(g => g.nisn === currentUser.nisn);
+    const avg = myGrades.length ? (myGrades.reduce((a,b) => a+Number(b.nilai), 0) / myGrades.length).toFixed(1) : '-';
+    const highest = myGrades.length ? Math.max(...myGrades.map(g => Number(g.nilai))) : '-';
+    const lowest = myGrades.length ? Math.min(...myGrades.map(g => Number(g.nilai))) : '-';
+    document.getElementById('studentStats').innerHTML = `
+      <div class="stat-card"><div class="stat-value">${myGrades.length}</div><div class="stat-label">Total Asesmen</div></div>
+      <div class="stat-card"><div class="stat-value">${avg}</div><div class="stat-label">Rata-rata</div></div>
+      <div class="stat-card"><div class="stat-value">${highest}</div><div class="stat-label">Tertinggi</div></div>
+      <div class="stat-card"><div class="stat-value">${lowest}</div><div class="stat-label">Terendah</div></div>`;
+    if (myGrades.length === 0) { document.getElementById('studentGrades').innerHTML = '<div class="alert alert-info">Belum ada nilai.</div>'; return; }
+    const grouped = {};
+    myGrades.forEach(g => { if (!grouped[g.mapel]) grouped[g.mapel] = []; grouped[g.mapel].push(g); });
+    let html = '';
+    Object.keys(grouped).forEach(mapel => {
+      const grades = grouped[mapel];
+      const avgMapel = (grades.reduce((a,b) => a+Number(b.nilai), 0) / grades.length).toFixed(1);
+      html += `<div class="card"><div class="card-header"><div class="card-title">📘 ${mapel}</div><span class="grade-badge ${getGradeClass(avgMapel)}">Rata-rata: ${avgMapel}</span></div>
+        <table><tr><th>Jenis Asesmen</th><th>Nilai</th><th>Feedback</th></tr>
+        ${grades.map(g => `<tr><td>${asesmenLabels[g.jenis] || g.jenis}</td><td><span class="grade-badge ${getGradeClass(g.nilai)}">${g.nilai}</span></td><td>${g.feedback || '-'}</td></tr>`).join('')}
+        </table></div>`;
+    });
+    document.getElementById('studentGrades').innerHTML = html;
+  }
+
+  function getGradeClass(nilai) { const n = Number(nilai); if (n >= 85) return 'grade-A'; if (n >= 70) return 'grade-B'; if (n >= 55) return 'grade-C'; return 'grade-D'; }
+
+  // ============ STATISTIK & FILTER KELAS ============
+  function renderStudentStats() {
+    const totalSiswa = data.students.length;
+    const kelasList = [...new Set(data.students.map(s => s.kelas))];
+    const totalNilai = data.grades.length;
+    const avgNilai = totalNilai ? (data.grades.reduce((a,b) => a+Number(b.nilai), 0) / totalNilai).toFixed(1) : '-';
+    document.getElementById('studentStatsTeacher').innerHTML = `
+      <div class="stat-card"><div class="stat-value">${totalSiswa}</div><div class="stat-label">Total Siswa</div></div>
+      <div class="stat-card"><div class="stat-value">${kelasList.length}</div><div class="stat-label">Jumlah Kelas</div></div>
+      <div class="stat-card"><div class="stat-value">${totalNilai}</div><div class="stat-label">Total Nilai</div></div>
+      <div class="stat-card"><div class="stat-value">${avgNilai}</div><div class="stat-label">Rata-rata</div></div>`;
+  }
+
+  function populateKelasFilter() {
+    const sel = document.getElementById('filterKelas');
+    const current = sel.value;
+    const kelasList = [...new Set(data.students.map(s => s.kelas))].sort();
+    sel.innerHTML = '<option value="">-- Semua Kelas --</option>' + kelasList.map(k => `<option value="${k}">${k}</option>`).join('');
+    sel.value = current;
+  }
+
+  function renderStudents() {
+    const search = (document.getElementById('searchStudent')?.value || '').toLowerCase();
+    const kelasFilter = document.getElementById('filterKelas')?.value || '';
+    let filtered = data.students;
+    if (kelasFilter) filtered = filtered.filter(s => s.kelas === kelasFilter);
+    filtered = filtered.filter(s => s.nama.toLowerCase().includes(search) || s.nisn.includes(search) || s.kelas.toLowerCase().includes(search));
+    
+    if (filtered.length === 0) { 
+      document.getElementById('studentsList').innerHTML = '<div class="alert alert-info">Belum ada data siswa. Gunakan tombol <b>📥 Upload File Excel Siswa</b> untuk import massal!</div>'; 
+      return; 
+    }
+    let html = `<div class="alert alert-info">📊 Menampilkan <b>${filtered.length}</b> dari <b>${data.students.length}</b> siswa</div>`;
+    html += '<table><tr><th>NISN</th><th>Nama</th><th>Kelas</th><th>Jml Asesmen</th><th>Aksi</th></tr>';
+    filtered.forEach(s => {
+      const jml = data.grades.filter(g => g.nisn === s.nisn).length;
+      html += `<tr><td>${s.nisn}</td><td>${s.nama}</td><td>${s.kelas}</td><td><span class="grade-badge grade-B">${jml}</span></td>
+        <td><button class="btn btn-warning" style="padding:6px 12px; font-size:13px;" onclick="editStudent('${s.nisn}')">✏️</button>
+        <button class="btn btn-danger" style="padding:6px 12px; font-size:13px;" onclick="deleteStudent('${s.nisn}')">🗑️</button></td></tr>`;
+    });
+    html += '</table>';
+    document.getElementById('studentsList').innerHTML = html;
+  }
+
+  function showAddStudentModal() {
+    document.getElementById('studentModalTitle').textContent = 'Tambah Siswa';
+    document.getElementById('editStudentNisn').value = '';
+    document.getElementById('inputNisn').value = '';
+    document.getElementById('inputNisn').disabled = false;
+    document.getElementById('inputNama').value = '';
+    document.getElementById('inputKelas').value = '';
+    document.getElementById('studentModal').classList.add('show');
+  }
+  function editStudent(nisn) {
+    const s = data.students.find(x => x.nisn === nisn);
+    if (!s) return;
+    document.getElementById('studentModalTitle').textContent = 'Edit Siswa';
+    document.getElementById('editStudentNisn').value = s.nisn;
+    document.getElementById('inputNisn').value = s.nisn;
+    document.getElementById('inputNisn').disabled = true;
+    document.getElementById('inputNama').value = s.nama;
+    document.getElementById('inputKelas').value = s.kelas;
+    document.getElementById('studentModal').classList.add('show');
+  }
+  function saveStudent() {
+    const editNisn = document.getElementById('editStudentNisn').value;
+    const nisn = normalizeNISN(document.getElementById('inputNisn').value);
+    const nama = document.getElementById('inputNama').value.trim();
+    const kelas = document.getElementById('inputKelas').value.trim();
+    if (!nisn || !nama || !kelas) { alert('Semua field harus diisi!'); return; }
+    if (nisn.length !== 10) { alert('NISN harus 10 digit!'); return; }
+    if (editNisn) {
+      const idx = data.students.findIndex(s => s.nisn === editNisn);
+      data.students[idx] = { nisn, nama, kelas };
+    } else {
+      if (data.students.some(s => s.nisn === nisn)) { alert('NISN sudah terdaftar!'); return; }
+      data.students.push({ nisn, nama, kelas });
+    }
+    saveData(); closeModal('studentModal'); renderStudentStats(); populateKelasFilter(); renderStudents();
+  }
+  function deleteStudent(nisn) {
+    if (!confirm('Hapus siswa ini? Semua nilainya juga akan terhapus.')) return;
+    data.students = data.students.filter(s => s.nisn !== nisn);
+    data.grades = data.grades.filter(g => g.nisn !== nisn);
+    saveData(); renderStudentStats(); populateKelasFilter(); renderStudents();
+  }
+
+  // ============ IMPORT SISWA MASSAL ============
+  function downloadStudentTemplate() {
+    const templateData = [
+      ['NISN', 'Nama Siswa', 'Kelas'],
+      ['0012345678', 'Budi Santoso', 'X IPA 1'],
+      ['0087654321', 'Siti Nurhaliza', 'X IPA 1'],
+      ['0099887766', 'Andi Pratama', 'X IPA 2'],
+      ['0011223344', 'Dewi Lestari', 'XI IPA 1'],
+      ['0055667788', 'Rudi Hermawan', 'XI IPA 1'],
+      ['0099001122', 'Maya Sari', 'XII IPS 2']
+    ];
+    const ws = XLSX.utils.aoa_to_sheet(templateData);
+    ws['!cols'] = [{ wch: 15 }, { wch: 30 }, { wch: 15 }];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Data Siswa');
+    XLSX.writeFile(wb, 'Template_Data_Siswa_SMA_N1_Pagerbarang.xlsx');
+  }
+
+  function previewStudentImport(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const mode = document.querySelector('input[name="studentImportMode"]:checked').value;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const data_array = new Uint8Array(e.target.result);
+        const workbook = XLSX.read(data_array, { type: 'array' });
+        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+        const jsonData = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '' });
+
+        if (jsonData.length < 2) {
+          showStudentImportResult('error', '❌ File Excel kosong atau tidak memiliki data!');
+          return;
+        }
+
+        const header = jsonData[0].map(h => String(h).trim().toLowerCase());
+        if (header[0] !== 'nisn' || header[1] !== 'nama siswa' || header[2] !== 'kelas') {
+          showStudentImportResult('error', `❌ Format header tidak sesuai!<br>
+            <b>Ditemukan:</b> ${header.slice(0,3).join(' | ')}<br>
+            <b>Harus:</b> NISN | Nama Siswa | Kelas<br>
+            💡 Download template untuk format yang benar.`);
+          return;
+        }
+
+        const parsed = [];
+        const errors = [];
+        const seenNisn = new Set();
+
+        for (let i = 1; i < jsonData.length; i++) {
+          const row = jsonData[i];
+          if (!row || (!row[0] && !row[1])) continue;
+
+          const nisn = normalizeNISN(row[0]);
+          const nama = String(row[1] || '').trim();
+          const kelas = String(row[2] || '').trim();
+
+          if (!/^\d{10}$/.test(nisn)) {
+            errors.push(`Baris ${i+1}: NISN tidak valid ("${row[0]}")`);
+            continue;
+          }
+          if (!nama) {
+            errors.push(`Baris ${i+1}: Nama kosong (NISN: ${nisn})`);
+            continue;
+          }
+          if (seenNisn.has(nisn)) {
+            errors.push(`Baris ${i+1}: NISN ${nisn} DUPLEKAT dalam file Excel`);
+            continue;
+          }
+          seenNisn.add(nisn);
+
+          const existing = data.students.find(s => s.nisn === nisn);
+          parsed.push({
+            nisn, nama, kelas: kelas || 'Belum Ditentukan',
+            status: existing ? 'update' : 'new',
+            existingData: existing
+          });
+        }
+
+        pendingStudentImport = { parsed, errors, mode };
+        showPreviewModal();
+      } catch (err) {
+        showStudentImportResult('error', '❌ Error membaca file: ' + err.message);
+      }
+    };
+    reader.readAsArrayBuffer(file);
+    event.target.value = '';
+  }
+
+  function showPreviewModal() {
+    const { parsed, errors, mode } = pendingStudentImport;
+    const newCount = parsed.filter(p => p.status === 'new').length;
+    const updateCount = parsed.filter(p => p.status === 'update').length;
+    const skipCount = mode === 'skip' ? updateCount : 0;
+
+    const modeLabel = mode === 'skip' ? '➕ Tambah Baru Saja' : (mode === 'update' ? '🔄 Tambah & Update' : '⚠️ Ganti Semua');
+
+    let summary = `<div class="alert alert-info">
+      <b>📋 Ringkasan Import:</b><br>
+      Mode: <b>${modeLabel}</b><br>
+      ✅ Siswa baru: <b>${newCount}</b><br>
+      🔄 Siswa existing (akan di-${mode === 'skip' ? 'skip' : 'update'}): <b>${updateCount}</b><br>
+      ❌ Error: <b>${errors.length}</b>
+    </div>`;
+
+    if (mode === 'replace') {
+      summary += `<div class="alert alert-error"><b>⚠️ PERINGATAN!</b> Mode "Ganti Semua" akan menghapus <b>${data.students.length} siswa</b> dan <b>${data.grades.length} nilai</b> yang sudah ada!</div>`;
+    }
+
+    document.getElementById('previewSummary').innerHTML = summary;
+
+    // Tabel preview
+    let tableHtml = '<table><tr><th>Status</th><th>NISN</th><th>Nama</th><th>Kelas</th></tr>';
+    parsed.slice(0, 50).forEach(p => {
+      const badge = p.status === 'new' 
+        ? '<span class="grade-badge grade-A">BARU</span>' 
+        : '<span class="grade-badge grade-B">ADA</span>';
+      tableHtml += `<tr><td>${badge}</td><td>${p.nisn}</td><td>${p.nama}</td><td>${p.kelas}</td></tr>`;
+    });
+    tableHtml += '</table>';
+    if (parsed.length > 50) tableHtml += `<p style="padding:10px; color:#6b7280;">... dan ${parsed.length - 50} data lainnya</p>`;
+    document.getElementById('previewTable').innerHTML = tableHtml;
+
+    document.getElementById('previewModal').classList.add('show');
+  }
+
+  function cancelStudentImport() {
+    pendingStudentImport = null;
+    closeModal('previewModal');
+  }
+
+  function confirmStudentImport() {
+    if (!pendingStudentImport) return;
+    const { parsed, errors, mode } = pendingStudentImport;
+
+    // Mode replace: hapus semua dulu
+    if (mode === 'replace') {
+      if (!confirm('⚠️ YAKIN hapus SEMUA data siswa & nilai yang ada?')) return;
+      data.students = [];
+      data.grades = [];
+    }
+
+    let addedCount = 0, updatedCount = 0, skippedCount = 0;
+
+    parsed.forEach(p => {
+      if (p.status === 'new') {
+        data.students.push({ nisn: p.nisn, nama: p.nama, kelas: p.kelas });
+        addedCount++;
+      } else {
+        if (mode === 'skip') {
+          skippedCount++;
+        } else {
+          const idx = data.students.findIndex(s => s.nisn === p.nisn);
+          data.students[idx] = { nisn: p.nisn, nama: p.nama, kelas: p.kelas };
+          updatedCount++;
+        }
+      }
+    });
+
+    saveData();
+    closeModal('previewModal');
+    renderStudentStats(); populateKelasFilter(); renderStudents();
+
+    let resultMsg = `<div class="alert alert-success"><b>✅ Import Siswa Berhasil!</b><br><br>
+      ➕ <b>${addedCount}</b> siswa baru ditambahkan<br>
+      🔄 <b>${updatedCount}</b> siswa di-update<br>
+      ⏭️ <b>${skippedCount}</b> siswa dilewati (sudah ada)<br>
+      ❌ <b>${errors.length}</b> data gagal`;
+    
+    if (errors.length > 0) {
+      resultMsg += `<div class="error-list">`;
+      errors.forEach(e => { resultMsg += `<div class="error-item">❌ ${e}</div>`; });
+      resultMsg += `</div>`;
+    }
+    resultMsg += `</div>`;
+
+    showStudentImportResult('success', resultMsg);
+    pendingStudentImport = null;
+  }
+
+  function showStudentImportResult(type, message) {
+    const resultDiv = document.getElementById('studentImportResult');
+    resultDiv.className = 'import-result show';
+    resultDiv.innerHTML = message;
+  }
+
+  // ============ TEACHER: GRADES ============
+  function populateFilters() {
+    const nisnSel = document.getElementById('filterNisn');
+    const mapelSel = document.getElementById('filterMapel');
+    const currentNisn = nisnSel.value;
+    const currentJenis = document.getElementById('filterJenis').value;
+    const currentMapel = mapelSel.value;
+    nisnSel.innerHTML = '<option value="">-- Semua Siswa --</option>' + data.students.map(s => `<option value="${s.nisn}">${s.nama} (${s.nisn}) - ${s.kelas}</option>`).join('');
+    const mapels = [...new Set(data.grades.map(g => g.mapel))];
+    mapelSel.innerHTML = '<option value="">-- Semua Mata Pelajaran --</option>' + mapels.map(m => `<option value="${m}">${m}</option>`).join('');
+    nisnSel.value = currentNisn;
+    document.getElementById('filterJenis').value = currentJenis;
+    mapelSel.value = currentMapel;
+  }
+
+  function renderGrades() {
+    const nisn = document.getElementById('filterNisn').value;
+    const jenis = document.getElementById('filterJenis').value;
+    const mapel = document.getElementById('filterMapel').value;
+    let filtered = data.grades;
+    if (nisn) filtered = filtered.filter(g => g.nisn === nisn);
+    if (jenis) filtered = filtered.filter(g => g.jenis === jenis);
+    if (mapel) filtered = filtered.filter(g => g.mapel === mapel);
+    if (filtered.length === 0) { document.getElementById('gradesList').innerHTML = '<div class="alert alert-info">Belum ada data nilai.</div>'; return; }
+    let html = '<table><tr><th>NISN</th><th>Nama</th><th>Kelas</th><th>Mapel</th><th>Jenis</th><th>Nilai</th><th>Aksi</th></tr>';
+    filtered.forEach(g => {
+      const s = data.students.find(x => x.nisn === g.nisn);
+      html += `<tr><td>${g.nisn}</td><td>${s ? s.nama : '-'}</td><td>${s ? s.kelas : '-'}</td><td>${g.mapel}</td><td>${asesmenLabels[g.jenis] || g.jenis}</td>
+        <td><span class="grade-badge ${getGradeClass(g.nilai)}">${g.nilai}</span></td>
+        <td><button class="btn btn-warning" style="padding:6px 12px; font-size:13px;" onclick="editGrade(${g.id})">✏️</button>
+        <button class="btn btn-danger" style="padding:6px 12px; font-size:13px;" onclick="deleteGrade(${g.id})">🗑️</button></td></tr>`;
+    });
+    html += '</table>';
+    document.getElementById('gradesList').innerHTML = html;
+  }
+
+  function showAddGradeModal() {
+    if (data.students.length === 0) { alert('Tambahkan data siswa terlebih dahulu!'); return; }
+    document.getElementById('gradeModalTitle').textContent = 'Tambah Nilai';
+    document.getElementById('editGradeId').value = '';
+    document.getElementById('inputNisnGrade').innerHTML = data.students.map(s => `<option value="${s.nisn}">${s.nama} (${s.nisn}) - ${s.kelas}</option>`).join('');
+    document.getElementById('inputMapel').value = '';
+    document.getElementById('inputJenis').value = 'ASLM';
+    document.getElementById('inputNilai').value = '';
+    document.getElementById('inputFeedback').value = '';
+    document.getElementById('gradeModal').classList.add('show');
+  }
+  function editGrade(id) {
+    const g = data.grades.find(x => x.id === id);
+    if (!g) return;
+    document.getElementById('gradeModalTitle').textContent = 'Edit Nilai';
+    document.getElementById('editGradeId').value = id;
+    document.getElementById('inputNisnGrade').innerHTML = data.students.map(s => `<option value="${s.nisn}" ${s.nisn===g.nisn?'selected':''}>${s.nama} (${s.nisn}) - ${s.kelas}</option>`).join('');
+    document.getElementById('inputMapel').value = g.mapel;
+    document.getElementById('inputJenis').value = g.jenis;
+    document.getElementById('inputNilai').value = g.nilai;
+    document.getElementById('inputFeedback').value = g.feedback || '';
+    document.getElementById('gradeModal').classList.add('show');
+  }
+  function saveGrade() {
+    const editId = document.getElementById('editGradeId').value;
+    const nisn = document.getElementById('inputNisnGrade').value;
+    const mapel = document.getElementById('inputMapel').value.trim();
+    const jenis = document.getElementById('inputJenis').value;
+    const nilai = document.getElementById('inputNilai').value;
+    const feedback = document.getElementById('inputFeedback').value.trim();
+    if (!mapel || nilai === '') { alert('Mapel dan nilai harus diisi!'); return; }
+    if (nilai < 0 || nilai > 100) { alert('Nilai harus antara 0-100!'); return; }
+    if (editId) {
+      const idx = data.grades.findIndex(g => g.id === Number(editId));
+      data.grades[idx] = { ...data.grades[idx], nisn, mapel, jenis, nilai: Number(nilai), feedback };
+    } else {
+      data.grades.push({ id: Date.now(), nisn, mapel, jenis, nilai: Number(nilai), feedback });
+    }
+    saveData(); closeModal('gradeModal'); renderGrades();
+  }
+  function deleteGrade(id) {
+    if (!confirm('Hapus nilai ini?')) return;
+    data.grades = data.grades.filter(g => g.id !== id);
+    saveData(); renderGrades();
+  }
+
+  // ============ IMPORT NILAI EXCEL ============
+  function downloadTemplate() {
+    const templateData = [
+      ['NISN', 'Nama Siswa', 'Kelas', 'Mata Pelajaran', 'Jenis Asesmen', 'Nilai', 'Feedback'],
+      ['0012345678', 'Budi Santoso', 'X IPA 1', 'Informatika', 'ASLM', 88, 'Algoritma sudah baik'],
+      ['0087654321', 'Siti Nurhaliza', 'X IPA 1', 'Matematika', 'ASTS', 85, 'Pertahankan!']
+    ];
+    const ws = XLSX.utils.aoa_to_sheet(templateData);
+    ws['!cols'] = [{ wch: 15 }, { wch: 25 }, { wch: 12 }, { wch: 25 }, { wch: 15 }, { wch: 10 }, { wch: 30 }];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Template Nilai');
+    XLSX.writeFile(wb, 'Template_Import_Nilai_SMA_N1_Pagerbarang.xlsx');
+  }
+
+  function importExcel(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const autoAddMode = document.getElementById('autoAddStudent').checked;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const data_array = new Uint8Array(e.target.result);
+        const workbook = XLSX.read(data_array, { type: 'array' });
+        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+        const jsonData = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '' });
+
+        if (jsonData.length < 2) { showImportResult('error', '❌ File Excel kosong!'); return; }
+
+        const header = jsonData[0].map(h => String(h).trim().toLowerCase());
+        const requiredHeaders = ['nisn', 'nama siswa', 'kelas', 'mata pelajaran', 'jenis asesmen'];
+        if (!requiredHeaders.every((h, i) => header[i] === h)) {
+          showImportResult('error', '❌ Format header tidak sesuai! Download template yang benar.');
+          return;
+        }
+
+        let successCount = 0, errorCount = 0, newStudentCount = 0, kelasUpdatedCount = 0;
+        const errors = [], warnings = [];
+
+        for (let i = 1; i < jsonData.length; i++) {
+          const row = jsonData[i];
+          if (!row || row.length < 6 || (!row[0] && !row[1])) continue;
+
+          const nisn = normalizeNISN(row[0]);
+          const namaExcel = String(row[1] || '').trim();
+          const kelasExcel = String(row[2] || '').trim();
+          const mapel = String(row[3] || '').trim();
+          const jenis = String(row[4] || '').trim().toUpperCase();
+          const nilai = Number(row[5]);
+          const feedback = row[6] ? String(row[6]).trim() : '';
+
+          if (!/^\d{10}$/.test(nisn)) { errors.push(`Baris ${i+1}: NISN tidak valid`); errorCount++; continue; }
+
+          let student = data.students.find(s => s.nisn === nisn);
+          if (!student) {
+            if (autoAddMode && namaExcel) {
+              student = { nisn, nama: namaExcel, kelas: kelasExcel || 'Belum Ditentukan' };
+              data.students.push(student);
+              newStudentCount++;
+            } else {
+              errors.push(`Baris ${i+1}: NISN ${nisn} tidak terdaftar`); errorCount++; continue;
+            }
+          }
+
+          if (kelasExcel && kelasExcel !== student.kelas) { student.kelas = kelasExcel; kelasUpdatedCount++; }
+          if (!['ASLM','ASTS','ASAS','ASAT','ASAJ'].includes(jenis)) { errors.push(`Baris ${i+1}: Jenis asesmen tidak valid`); errorCount++; continue; }
+          if (isNaN(nilai) || nilai < 0 || nilai > 100) { errors.push(`Baris ${i+1}: Nilai tidak valid`); errorCount++; continue; }
+          if (!mapel) { errors.push(`Baris ${i+1}: Mapel kosong`); errorCount++; continue; }
+
+          const existingIdx = data.grades.findIndex(g => g.nisn === nisn && g.mapel === mapel && g.jenis === jenis);
+          if (existingIdx >= 0) data.grades[existingIdx] = { ...data.grades[existingIdx], nilai, feedback };
+          else data.grades.push({ id: Date.now() + i, nisn, mapel, jenis, nilai, feedback });
+          successCount++;
+        }
+
+        saveData();
+
+        let msg = `<div class="alert ${errorCount > 0 ? 'alert-warning' : 'alert-success'}">
+          <b>${errorCount > 0 ? '⚠️' : '✅'} Import Nilai Selesai</b><br><br>
+          ✅ <b>${successCount}</b> nilai berhasil diimport<br>
+          ${newStudentCount > 0 ? `👥 <b>${newStudentCount}</b> siswa baru ditambahkan<br>` : ''}
+          🏫 <b>${kelasUpdatedCount}</b> kelas di-update<br>
+          ${errorCount > 0 ? `❌ <b>${errorCount}</b> data gagal` : ''}`;
+        if (errors.length > 0) {
+          msg += `<div class="error-list">${errors.map(e => `<div class="error-item">❌ ${e}</div>`).join('')}</div>`;
+        }
+        msg += `</div>`;
+        showImportResult(errorCount > 0 ? 'warning' : 'success', msg);
+      } catch (err) {
+        showImportResult('error', '❌ Error: ' + err.message);
+      }
+    };
+    reader.readAsArrayBuffer(file);
+    event.target.value = '';
+  }
+
+  function showImportResult(type, message) {
+    const resultDiv = document.getElementById('importResult');
+    resultDiv.className = 'import-result show';
+    resultDiv.innerHTML = message;
+  }
+
+  // ============ SETTINGS ============
+  function uploadLogo(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      data.logo = e.target.result;
+      saveData();
+      document.querySelector('.header img').src = data.logo;
+      document.querySelector('.header img').style.display = 'block';
+      alert('✅ Logo berhasil diupload!');
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function changePassword() {
+    const oldP = document.getElementById('oldPass').value;
+    const newP = document.getElementById('newPass').value;
+    if (oldP !== data.teacherPassword) { alert('Password lama salah!'); return; }
+    if (newP.length < 4) { alert('Password baru minimal 4 karakter!'); return; }
+    data.teacherPassword = newP;
+    saveData();
+    alert('✅ Password berhasil diubah!');
+    document.getElementById('oldPass').value = '';
+    document.getElementById('newPass').value = '';
+  }
+
+  function resetAllData() {
+    if (!confirm('⚠️ Semua data akan dihapus. Lanjutkan?')) return;
+    if (!confirm('Yakin? TIDAK BISA dibatalkan!')) return;
+    localStorage.removeItem('nilaiSiswaApp');
+    location.reload();
+  }
+
+  function exportData() {
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `backup-nilai-SMN1PGB-${new Date().toISOString().split('T')[0]}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function importData(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        const imported = JSON.parse(e.target.result);
+        if (!imported.students || !imported.grades) throw new Error('Format tidak valid');
+        if (!confirm('Import akan MENGGANTI semua data. Lanjutkan?')) return;
+        data = imported;
+        saveData();
+        if (data.logo) {
+          document.querySelector('.header img').src = data.logo;
+          document.querySelector('.header img').style.display = 'block';
+        }
+        alert('✅ Data berhasil diimport!');
+        renderStudentStats(); populateKelasFilter(); renderStudents();
+      } catch (err) { alert('❌ File tidak valid: ' + err.message); }
+    };
+    reader.readAsText(file);
+    event.target.value = '';
+  }
+
+  loadData();
+</script>
+</body>
+</html>
